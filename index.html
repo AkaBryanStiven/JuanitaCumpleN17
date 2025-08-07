@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Un Mensaje Especial</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;700&family=Montserrat:wght@400;600&display=swap');
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      height: 100%;
+      font-family: 'Montserrat', sans-serif;
+      color: #fff;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 25px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+      padding: 30px 25px;
+      max-width: 400px;
+      width: 90%;
+      text-align: center;
+      margin: auto;
+      position: relative;
+      top: 50%;
+      transform: translateY(-50%);
+      animation: fadeInUp 2s ease;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(-50%); }
+    }
+
+    h1 {
+      font-family: 'Quicksand', sans-serif;
+      color: #f5f0ff;
+      font-size: 20px;
+      margin-bottom: 15px;
+      letter-spacing: 1px;
+    }
+
+    p {
+      font-size: 16px;
+      line-height: 1.6;
+      color: #eee;
+      margin-bottom: 16px;
+    }
+
+    img {
+      width: 120px;
+      filter: drop-shadow(0 5px 10px rgba(0,0,0,0.3));
+      animation: float 4s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+      100% { transform: translateY(0); }
+    }
+
+    .firma {
+      margin-top: 20px;
+      font-size: 14px;
+      color: #ccc;
+      font-style: italic;
+    }
+
+    .overlay-img {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 250px;
+      transform: translate(-50%, -50%);
+      z-index: 10;
+      display: none;
+      pointer-events: none;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
+      to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+
+    .tap-text {
+      position: fixed;
+      bottom: 10px;
+      right: 15px;
+      font-size: 14px;
+      background: rgba(255, 255, 255, 0.15);
+      padding: 6px 12px;
+      border-radius: 12px;
+      backdrop-filter: blur(10px);
+      color: #fff;
+      font-family: 'Quicksand', sans-serif;
+      z-index: 5;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.1); opacity: 0.7; }
+    }
+
+    .fechas {
+      position: fixed;
+      bottom: 10px;
+      left: 15px;
+      font-size: 12px;
+      color: #ccc;
+      font-style: italic;
+      z-index: 2;
+      opacity: 0.7;
+      font-family: 'Quicksand', sans-serif;
+    }
+
+    .tab {
+      position: fixed;
+      left: 0;
+      top: calc(30% + var(--index) * 70px);
+      background: rgba(255,255,255,0.2);
+      padding: 20px 5px 20px 10px;
+      border-top-right-radius: 15px;
+      border-bottom-right-radius: 15px;
+      font-size: 14px;
+      color: #fff;
+      font-family: 'Quicksand', sans-serif;
+      white-space: nowrap;
+      transform: translateX(-70%);
+      transition: transform 0.3s ease;
+      z-index: 3;
+      min-height: 40px;
+      width: fit-content;
+      display: flex;
+      align-items: center;
+    }
+
+    .tab .mensaje {
+      display: none;
+      margin-left: 10px;
+      transition: opacity 0.3s ease;
+    }
+
+    .tab:hover {
+      transform: translateX(0);
+      cursor: pointer;
+    }
+
+    .tab:hover .mensaje {
+      display: inline;
+    }
+
+    #audioBtn {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      z-index: 10;
+      cursor: pointer;
+      font-size: 20px;
+      color: #fff;
+    }
+
+    .credit {
+      position: fixed;
+      bottom: 40px;
+      left: 15px;
+      font-size: 11px;
+      color: #888;
+      font-style: italic;
+    }
+
+    @media (max-width: 400px) {
+      h1 { font-size: 22px; }
+      p { font-size: 15px; }
+    }
+    #countdownWrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at center, #1c1b3a, #0e0b24);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  font-family: 'Quicksand', sans-serif;
+  animation: fadeIn 2s ease;
+}
+
+#countdownWrapper h1 {
+  font-size: 26px;
+  margin-bottom: 20px;
+  text-align: center;
+  color: #e6e6ff;
+  text-shadow: 0 0 5px rgba(255,255,255,0.2);
+}
+
+#countdownWrapper #countdown {
+  font-size: 30px;
+  font-weight: bold;
+  font-family: 'Montserrat', sans-serif;
+  color: #fff;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.3);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+  </style>
+</head>
+<body>
+
+<canvas id="fondo"></canvas>
+
+<div id="countdownWrapper" style="position:fixed;top:0;left:0;width:100%;height:100%;background:#0e0b24;color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;">
+  <h1 style="font-family:'Quicksand',sans-serif;font-size:24px;margin-bottom:20px;">🎉 Faltan para tu cumpleaños 🎂</h1>
+  <div id="countdown" style="font-size:28px;font-weight:bold;font-family:'Montserrat',sans-serif;"></div>
+</div>
+
+
+<img id="overlayImg" class="overlay-img" src="https://i.pinimg.com/736x/6f/ec/eb/6feceb2be0876d1cc856e6ba16a4eebb.jpg" alt="Cinnamoroll sorpresa">
+<div class="tap-text">Presiona la pantalla</div>
+<div class="fechas">Creado en abril 12 de 2025 • Editado el 20 de junio de 2025</div>
+<div class="credit">Hecho con cariño por Bryan para Juanita</div>
+<div id="audioBtn">🔊</div>
+<audio id="bgAudio" loop>
+  <source src="JoeHisaishi-Spring.mp3" type="audio/mpeg">
+</audio>
+
+<div class="tab" style="--index: 0">💌 <span class="mensaje"></span></div>
+<div class="tab" style="--index: 1">🌷 <span class="mensaje"></span></div>
+<div class="tab" style="--index: 2">🎀 <span class="mensaje"></span></div>
+
+<div class="container">
+  <img src="https://www.sdpnoticias.com/resizer/v2/4TL47N5KHBGRFBEC4OEBN6HICQ.jpg?smart=true&auth=d2ee15f5f10b8ddf94af313d315bb25344d1dd321b06dc4edb8a114509d2ff65&width=1200&height=675" alt="Cinnamoroll">
+  <h1>🌌 Feliz Cumpleaños Juanita 🍄</h1>
+  <p>Hoy no celebro solo tu cumpleaños, celebro también el día en que la vida decidió regalarme una amistad como la tuya.</p>
+  <p>Has sido luz en días nublados, consejo en días confusos y un abrazo invisible en los días difíciles, no todo fue sencillo, pero mi gratitud y cariño hacia ti siguen intactos.</p>
+  <p>Te deseo un año lleno de paz, risas sinceras y proyectos bonitos, que cada paso que des o decisión que tomes llene tu vida de momentos felices y aprendizajes, de auroras en el corazón y calma en tu mirada.</p>
+  <p>Y aunque las palabras a veces no las pronuncie, siempre te tendré cariño, ya que fuiste una persona que entró a mi vida y cambiaste la forma en que llegué a mirar mis días.</p>
+  <p>No todo el mundo lo logra, pero lo hiciste y te agradezco por ello.</p>
+  <div class="firma">—Bryan</div>
+</div>
+
+<script>
+// Partículas normales del fondo
+const canvas = document.getElementById('fondo');
+const ctx = canvas.getContext('2d');
+let width, height, particles;
+
+function init() {
+  width = window.innerWidth;
+  height = window.innerHeight;
+  canvas.width = width;
+  canvas.height = height;
+  particles = [];
+  for (let i = 0; i < 100; i++) {
+    particles.push({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      radius: Math.random() * 2 + 1,
+      alpha: Math.random(),
+      dx: (Math.random() - 0.5) * 0.5,
+      dy: (Math.random() - 0.5) * 0.5
+    });
+  }
+}
+
+function drawParticles() {
+  ctx.fillStyle = 'rgba(20, 15, 50, 0.3)';
+  ctx.fillRect(0, 0, width, height);
+
+  for (let p of particles) {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(180, 180, 255, ${p.alpha})`;
+    ctx.fill();
+
+    p.x += p.dx;
+    p.y += p.dy;
+
+    if (p.x < 0 || p.x > width) p.dx *= -1;
+    if (p.y < 0 || p.y > height) p.dy *= -1;
+
+    p.alpha += (Math.random() - 0.5) * 0.02;
+    p.alpha = Math.max(0.3, Math.min(1, p.alpha));
+  }
+}
+
+// --- 🌠 Estrellas fugaces ---
+let estrellas = [];
+
+function crearEstrella(x, y) {
+  estrellas.push({
+    x,
+    y,
+    dx: Math.random() * 4 + 2,
+    dy: Math.random() * 2 + 1,
+    life: 60,
+    size: Math.random() * 2 + 1
+  });
+}
+
+function drawEstrellas() {
+  for (let i = estrellas.length - 1; i >= 0; i--) {
+    const est = estrellas[i];
+    ctx.beginPath();
+    ctx.arc(est.x, est.y, est.size, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+    ctx.fill();
+    est.x += est.dx;
+    est.y += est.dy;
+    est.life--;
+
+    if (est.life <= 0) estrellas.splice(i, 1);
+  }
+}
+
+function animate() {
+  drawParticles();
+  drawEstrellas();
+  requestAnimationFrame(animate);
+}
+
+window.addEventListener('resize', init);
+init();
+animate();
+
+// Imagen sobrepuesta
+let overlayVisible = false;
+const overlayImg = document.getElementById('overlayImg');
+document.body.addEventListener('click', (e) => {
+  overlayVisible = !overlayVisible;
+  overlayImg.style.display = overlayVisible ? 'block' : 'none';
+
+  // 🌠 Estrellitas cada clic
+  for (let i = 0; i < 8; i++) {
+    crearEstrella(e.clientX, e.clientY);
+  }
+});
+
+// Frases aleatorias en lengüetas
+const frases = [
+  "Eres ese tipo de amiga que hace que los días pesen menos.",
+  "Sapa, sapa.",
+  "No sea sapa.",
+  "Gracias por ser refugio y empujón, todo al mismo tiempo.",
+  "Gracias por existir.",
+  "Boba, boba.",
+  "Hay terapias costosas, pero reír contigo funciona mejor.", 
+  "Gracias por los momentos simples que se volvieron eternos.", 
+  "Me haces sentir paz.",
+  "Estuviste en momentos donde ni yo sabía que necesitaba a alguien.",
+  "Tu amistad me hizo crecer más de lo que crees.", 
+  "Gracias por tu apoyo sin manual, sin horarios, sin condiciones.",
+  "Fuiste una pausa entre tantas prisas.",
+  "Tu presencia es de esas que abrigan sin decir nada.",
+  "Me enseñaste que no hace falta decir mucho para estar presente.",
+  "Agradezco lo que fuiste, lo que eres y lo que fuiste capaz de sembrar en mí.",
+  "Si alguna vez dudé de todo, tu amistad fue la única verdad firme que quedó.",
+  "No sé si lo supiste, pero tu compañía fue medicina.",
+  "Me marcaste más en lo sutil que en lo evidente.",
+  "Los detalles pequeños contigo eran gigantes sin darme cuenta.",
+  "Fuiste parte de mis mejores versiones, aunque no lo supieras.",
+  "te recuerdo que sigues siendo la más sapa.",
+  "Gracias por ser luz, incluso cuando no sabías que lo eras.",
+  "Algunos días grises se aclaraban solo porque estabas.",
+  "Gracias por ser parte de mi historia sin pedir nada a cambio."
+];
+
+function cambiarFrase(tab) {
+  const mensaje = tab.querySelector('.mensaje');
+  mensaje.textContent = frases[Math.floor(Math.random() * frases.length)];
+}
+
+document.querySelectorAll('.tab').forEach(tab => {
+  cambiarFrase(tab);
+  tab.addEventListener('mouseleave', () => cambiarFrase(tab));
+});
+function actualizarCuentaRegresiva() {
+  const ahora = new Date();
+  const añoActual = ahora.getFullYear();
+  let cumpleaños = new Date(añoActual, 7, 9); // 9 de agosto (mes 7 porque enero es 0)
+
+  // Si ya pasó este año, que sea el próximo
+  if (ahora > cumpleaños) {
+    cumpleaños = new Date(añoActual + 1, 7, 9);
+  }
+
+  const diferencia = cumpleaños - ahora;
+
+  if (diferencia <= 0) {
+    document.getElementById('countdownWrapper').style.display = 'none';
+    return; // Ya es el día
+  }
+
+  const dias = Math.floor(diferencia / (1000 * 60 * 60 * 24));
+  const horas = Math.floor((diferencia / (1000 * 60 * 60)) % 24);
+  const minutos = Math.floor((diferencia / (1000 * 60)) % 60);
+  const segundos = Math.floor((diferencia / 1000) % 60);
+
+  document.getElementById('countdown').textContent =
+    `${dias}d ${horas}h ${minutos}m ${segundos}s`;
+
+  setTimeout(actualizarCuentaRegresiva, 1000);
+}
+
+// Oculta todo si aún no es el cumpleaños
+(function(){
+  const ahora = new Date();
+  const añoActual = ahora.getFullYear();
+  const cumpleaños = new Date(añoActual, 7, 9);
+
+  if (ahora < cumpleaños) {
+    document.querySelectorAll('body > *:not(#countdownWrapper)').forEach(e => e.style.display = 'none');
+  } else {
+    document.getElementById('countdownWrapper').style.display = 'none';
+  }
+
+  actualizarCuentaRegresiva();
+})();
+
+
+</script>
+
+</body>
+</html>
+
